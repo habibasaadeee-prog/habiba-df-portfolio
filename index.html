@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habiba Saad — Digital Forensics Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070b12;
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-solid: #0f172a;
+      --surface-elevated: rgba(23, 35, 61, 0.92);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.36);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --accent-3: #818cf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --green-soft: rgba(52, 211, 153, 0.12);
+      --shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+      --glow: 0 0 0 1px rgba(56, 189, 248, 0.25), 0 14px 34px rgba(14, 165, 233, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 132px; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 85% -5%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 10% 95%, rgba(52, 211, 153, 0.09), transparent 55%),
+        radial-gradient(ellipse 55% 40% at 50% 45%, rgba(129, 140, 248, 0.05), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86em;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.72);
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(7, 11, 18, 0.84);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.75);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    /* Quick Jump Bar directly under header */
+    .quick-jump-wrap {
+      border-top: 1px solid rgba(148, 163, 184, 0.08);
+      background: rgba(11, 17, 29, 0.88);
+    }
+
+    .quick-jump {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .quick-jump::-webkit-scrollbar { display: none; }
+
+    .jump-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+
+    .jump-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .jump-pill:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .jump-pill.active {
+      color: #05111d;
+      background: linear-gradient(135deg, var(--accent), #22d3ee);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 46px;
+      display: grid;
+      grid-template-columns: 1.38fr 0.92fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.3vw, 3.15rem);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 630px;
+      margin-bottom: 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 19px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #05101b;
+      border-color: transparent;
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.22);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover { border-color: rgba(56, 189, 248, 0.45); }
+
+    .hero-card {
+      background: linear-gradient(165deg, rgba(17, 25, 43, 0.95), rgba(12, 18, 32, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .meta-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 0.9rem;
+    }
+
+    .meta-item:last-child { border-bottom: none; }
+    .meta-label { color: var(--muted); }
+    .meta-val { font-family: 'JetBrains Mono', monospace; font-weight: 500; color: var(--text); text-align: right; }
+
+    /* Sections */
+    section { padding: 48px 0; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .section-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Activity Stack */
+    .activities-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .activity-card {
+      background: linear-gradient(180deg, rgba(16, 24, 42, 0.88), rgba(12, 18, 31, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.26);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .activity-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      box-shadow: var(--shadow);
+    }
+
+    .activity-card.highlighted {
+      border-color: var(--accent);
+      box-shadow: var(--glow);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      padding: 5px 11px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+
+    .tag.extra {
+      background: var(--green-soft);
+      color: var(--accent-2);
+      border-color: rgba(52, 211, 153, 0.24);
+    }
+
+    .weight {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.65);
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .activity-card h3 {
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .walkthrough {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .io-block {
+      background: rgba(10, 16, 28, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .io-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+
+    .io-block.out-block .io-title {
+      color: var(--accent-2);
+    }
+
+    .io-block ul {
+      margin-left: 18px;
+      color: #cbd5e1;
+      font-size: 0.93rem;
+    }
+
+    .io-block li {
+      margin-bottom: 6px;
+    }
+
+    .io-block li:last-child {
+      margin-bottom: 0;
+    }
+
+    .deliverables-bar {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tool-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .links-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .doc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      transition: all 0.16s ease;
+    }
+
+    .doc-link:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Archive & Declaration */
+    .archive-box {
+      background: linear-gradient(135deg, rgba(16, 26, 46, 0.92), rgba(14, 33, 44, 0.88));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 18px;
+      padding: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .declaration {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .declaration strong { color: var(--text); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0;
+      margin-top: 32px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 44px; }
+      .walkthrough { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .activity-card { padding: 22px; }
+    }
+
+
+    /* Expanded activity detail */
+    .activity-intro { color: var(--muted); margin: 0 0 20px; max-width: 980px; }
+    .detail-section { margin-top: 22px; }
+    .detail-section h4 { color: var(--text); font-size: 1rem; margin-bottom: 10px; letter-spacing: -.01em; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .detail-panel { background: rgba(10, 16, 28, .58); border: 1px solid rgba(148, 163, 184, .13); border-radius: 12px; padding: 17px 18px; }
+    .detail-panel h5 { color: var(--accent-2); font: 700 .75rem 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 9px; }
+    .detail-panel p, .detail-panel li { color: #cbd5e1; font-size: .91rem; }
+    .detail-panel ul, .detail-panel ol { margin-left: 19px; }
+    .detail-panel li { margin: 0 0 7px; }
+    .detail-panel li:last-child { margin-bottom: 0; }
+    .result-strip { margin-top: 14px; padding: 15px 18px; border-radius: 12px; border: 1px solid rgba(52, 211, 153, .22); background: rgba(52, 211, 153, .07); }
+    .result-strip strong { color: var(--accent-2); }
+    .result-strip p { color: #d1fae5; font-size: .91rem; }
+    .metric-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+    .metric { border: 1px solid var(--border); border-radius: 10px; background: rgba(15,23,42,.62); padding: 12px; }
+    .metric b { display: block; color: var(--accent); font: 700 1.15rem 'JetBrains Mono', monospace; }
+    .metric span { display: block; color: var(--muted); font-size: .78rem; margin-top: 3px; }
+    .scope-note { margin-top: 14px; padding: 13px 16px; border-left: 3px solid var(--accent-3); background: rgba(129,140,248,.07); border-radius: 8px; color: #cbd5e1; font-size: .88rem; }
+    @media (max-width: 860px) { .detail-grid { grid-template-columns: 1fr; } .metric-row { grid-template-columns: 1fr; } }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        <span>Habiba Saad · Cyber DF Portfolio</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#work">All Work</a>
+        <a href="#archive">Drive Folder</a>
+        <a href="#declaration">Integrity</a>
+      </nav>
+    </div>
+
+    <div class="quick-jump-wrap" aria-label="Quick Jump to Activities">
+      <div class="container quick-jump">
+        <span class="jump-label">Jump to:</span>
+        <a href="#act-1" class="jump-pill" data-target="act-1">Activity 1</a>
+        <a href="#act-2" class="jump-pill" data-target="act-2">Activity 2</a>
+        <a href="#act-3" class="jump-pill" data-target="act-3">Activity 3</a>
+        <a href="#act-4" class="jump-pill" data-target="act-4">Activity 4</a>
+        <a href="#act-5" class="jump-pill" data-target="act-5">Activity 5</a>
+        <a href="#act-6" class="jump-pill" data-target="act-6">Activity 6</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="badge">CYBERSECURITY DEPARTMENT · DIGITAL FORENSICS</div>
+        <h1>Habiba Saad — <span>Digital Forensics</span> &amp; DFIR Work</h1>
+        <p>
+          Detailed walkthroughs, lab procedures, forensic analyses, and direct deliverable links covering
+          NICE workforce competency mapping, FAT16 disk &amp; file system forensics with The Sleuth Kit,
+          incident investigation, NIST SP 800-88 media sanitization, Linux monitoring automation, and
+          network/shellcode packet analysis.
+        </p>
+        <div class="cta-row">
+          <a href="#act-1" class="btn btn-primary">Start with Activity 1</a>
+          <a href="https://drive.google.com/drive/folders/1TiDZnfJ0CTaV7MQXqi7aM3k6ziYTTSFb" target="_blank" rel="noopener" class="btn btn-secondary">
+            Open Google Drive Folder ↗
+          </a>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="hero-card-title">Submission Metadata</div>
+        <div class="meta-item"><span class="meta-label">Student</span><span class="meta-val">Habiba Saad</span></div>
+        <div class="meta-item"><span class="meta-label">Student ID</span><span class="meta-val">235030</span></div>
+        <div class="meta-item"><span class="meta-label">Department</span><span class="meta-val">Cybersecurity</span></div>
+        <div class="meta-item"><span class="meta-label">Instructor</span><span class="meta-val">Dr. Ali Allam</span></div>
+        <div class="meta-item"><span class="meta-label">Submission</span><span class="meta-val">Dec 7, 2026</span></div>
+      </aside>
+    </section>
+
+    <section id="work">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Core Activities &amp; Supplementary Practical Labs</h2>
+          <p class="section-sub">Each item details what was done (actions &amp; methodology) and what came out (verified outputs &amp; findings), followed by direct file links.</p>
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">All (6 items)</button>
+          <button class="filter-btn" data-filter="core">Core Handbook (4)</button>
+          <button class="filter-btn" data-filter="extra">Extra Labs (2)</button>
+        </div>
+      </div>
+
+      <div class="activities-stack">
+        <!-- Activity 1 -->
+        <article id="act-1" class="activity-card" data-category="core">
+  <div class="card-top"><span class="tag">ACTIVITY 1 · CORE HANDBOOK</span><span class="weight">Weight: 20%</span></div>
+  <h3>Digital Forensics Workforce Analysis – NICE Framework</h3>
+  <p class="activity-intro">This activity examined the professional roles and competencies required in digital forensics. The work was not limited to listing job titles: it connected official NICE work-role descriptions to the Knowledge, Skills, and Tasks (KSTs) needed across the digital-evidence lifecycle.</p>
+  <div class="metric-row">
+    <div class="metric"><b>3</b><span>Selected NICE work roles</span></div>
+    <div class="metric"><b>461</b><span>Role-linked KST records catalogued</span></div>
+    <div class="metric"><b>39</b><span>Selected KST examples analysed in detail</span></div>
+  </div>
+  <div class="detail-section"><h4>Work performed — from framework review to competency analysis</h4>
+    <div class="detail-grid">
+      <div class="detail-panel"><h5>1 · Framework research</h5><ul>
+        <li>Reviewed the NICE Framework Components v2.2.0 and its relationship to NIST SP 800-181 Rev. 1.</li>
+        <li>Organised the framework structure: 5 work-role categories, 42 work roles, 11 competency areas, and 2,211 component statements (962 Tasks, 693 Knowledge statements, and 556 Skills).</li>
+        <li>Used the official framework components as the reference point rather than treating work-role names as standalone job titles.</li>
+      </ul></div>
+      <div class="detail-panel"><h5>2 · Work-role selection</h5><ul>
+        <li><code>PD-WRL-002</code> — Digital Forensics: technical examination of incident-related digital evidence and reporting.</li>
+        <li><code>IN-WRL-002</code> — Digital Evidence Analysis: identification, collection, examination, and preservation using documented methods.</li>
+        <li><code>IN-WRL-001</code> — Cybercrime Investigation: investigative and legal context supporting cybercrime cases.</li>
+        <li>Compared the selected scope with the adjacent Incident Response role <code>PD-WRL-003</code> to clarify role boundaries.</li>
+      </ul></div>
+      <div class="detail-panel"><h5>3 · KST extraction and classification</h5><ul>
+        <li>Reviewed the KST statements linked to the three selected roles and catalogued 461 role-linked records in total.</li>
+        <li>Selected a focused 39-statement sample for the report and presentation: 10 Knowledge, 12 Skills, and 17 Tasks.</li>
+        <li>Mapped examples to evidence handling, forensic examination, analysis, investigation, and reporting responsibilities.</li>
+      </ul></div>
+      <div class="detail-panel"><h5>4 · Mapping and gap analysis</h5><ul>
+        <li>Organised the selected competencies in a KST matrix and connected responsibilities to the evidence lifecycle.</li>
+        <li>Compared the competency requirements with an entry-level readiness assessment across seven domains using a 1–5 scale.</li>
+        <li>Used the gap analysis to identify development priorities instead of presenting the assessment as professional certification.</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="detail-section"><h4>Outputs and what the work demonstrates</h4>
+    <div class="detail-grid">
+      <div class="detail-panel"><h5>Deliverables produced</h5><ul>
+        <li>A structured technical report covering the NICE framework, selected roles, KST analysis, competency mapping, gap analysis, conclusions, and references.</li>
+        <li>An Excel competency matrix containing the selected examples and the role-linked KST catalogue, with lifecycle and competency mapping.</li>
+        <li>A presentation explaining the framework structure, selected roles, KST sample, and competency findings.</li>
+      </ul></div>
+      <div class="detail-panel"><h5>Key outcome</h5><ul>
+        <li>Established how digital forensics, evidence analysis, and cybercrime investigation contribute different but connected responsibilities.</li>
+        <li>Produced a traceable link between work-role requirements and the knowledge, skills, and tasks expected in forensic work.</li>
+        <li>Identified entry-level learning priorities through a structured gap-analysis approach.</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="scope-note"><strong>Scope note:</strong> 461 is the total number of role-linked KST records catalogued across the three roles; 39 is the selected sample presented for focused analysis. These are different measures and should not be confused.</div>
+  <div class="deliverables-bar"><div class="tools"><span class="tool-pill">NIST SP 800-181 Rev. 1</span><span class="tool-pill">NICE v2.2.0</span><span class="tool-pill">KST Mapping</span><span class="tool-pill">Excel</span></div>
+    <div class="links-group"><a class="doc-link" href="https://drive.google.com/file/d/1fymZ__psfy4EUHzcbKHUVqA7qB51VCnK/view?usp=drivesdk" target="_blank" rel="noopener">Full Report (.docx) ↗</a><a class="doc-link" href="https://drive.google.com/file/d/1iR83dtH4P0tCPTzfL7ikfsgHzytlHLZI/view?usp=drivesdk" target="_blank" rel="noopener">KST Matrix (.xlsx) ↗</a><a class="doc-link" href="https://drive.google.com/file/d/1ncoZ2jNh_5oCnvsNAdFILp0ScNdKizbs/view?usp=drivesdk" target="_blank" rel="noopener">Presentation (.pdf) ↗</a></div>
+  </div>
+</article>
+
+        <!-- Activity 2 -->
+        <article id="act-2" class="activity-card" data-category="core">
+  <div class="card-top"><span class="tag">ACTIVITY 2 · CORE HANDBOOK</span><span class="weight">Weight: 25%</span></div>
+  <h3>FAT16 Disk &amp; File System Forensics Lab — The Sleuth Kit</h3>
+  <p class="activity-intro">Designed and documented a reproducible forensic laboratory exercise to examine a FAT16 disk image, simulate deletion of a known file, locate its deleted directory entry, recover its content, and verify integrity while preserving the master evidence image.</p>
+  <div class="metric-row"><div class="metric"><b>64 MiB</b><span>Controlled FAT16 evidence image</span></div><div class="metric"><b>41 bytes</b><span>Deleted target file size</span></div><div class="metric"><b>SHA-256</b><span>Integrity verification</span></div></div>
+  <div class="detail-section"><h4>Laboratory setup and procedure</h4><div class="detail-grid">
+    <div class="detail-panel"><h5>1 · Build the controlled lab</h5><ul>
+      <li>Prepared an Ubuntu 23.04 virtual-machine environment and installed The Sleuth Kit v4.11.1 and <code>dosfstools</code> v4.2.</li>
+      <li>Created a 64 MiB raw disk image named <code>test_disk.img</code> and formatted it with FAT16.</li>
+      <li>Added two known test files: <code>evidence_note.txt</code> (29 bytes) and <code>test_record.txt</code> (41 bytes), creating known reference content for later comparison.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>2 · Preserve the master evidence</h5><ul>
+      <li>Stored the master image in a dedicated evidence directory and calculated its baseline SHA-256 hash.</li>
+      <li>Applied read-only permissions (<code>chmod 444</code>) to the master image.</li>
+      <li>Created separate working copies for filesystem examination and deletion simulation so the original master image was not used for active testing.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>3 · Examine the FAT16 structure</h5><ul>
+      <li>Used <code>mmls</code> and <code>fsstat</code> to inspect the image and document the filesystem layout.</li>
+      <li>Used <code>fls</code> to list directory entries before deletion and identify the allocated test files.</li>
+      <li>Recorded the volume geometry: 131,072 sectors of 512 bytes and 2,048-byte clusters.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>4 · Simulate deletion and recover</h5><ul>
+      <li>On a separate deletion-test clone, mounted the filesystem, deleted <code>test_record.txt</code>, and unmounted the image.</li>
+      <li>Re-ran <code>fls</code>; the entry <code>r/r * 8: test_record.txt</code> was identified as unallocated/deleted.</li>
+      <li>Used <code>istat</code> to inspect directory-entry metadata and <code>icat -r</code> to recover the 41-byte content.</li>
+    </ul></div>
+  </div></div>
+  <div class="detail-section"><h4>Results, verification, and evidence</h4><div class="detail-grid">
+    <div class="detail-panel"><h5>Verified findings</h5><ul>
+      <li>The deleted file was detected as directory entry/inode 8, with its data pointer at Sector 300.</li>
+      <li>The recovered content was: <code>This is a controlled forensic test file.</code></li>
+      <li>The recovered file's SHA-256 matched the baseline hash of the original test file, confirming an exact content match.</li>
+      <li>The master evidence image and its static working copy retained matching SHA-256 values before and after examination.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>Generated lab evidence</h5><ul>
+      <li>Filesystem analysis and file-listing outputs, including pre-deletion and post-deletion records.</li>
+      <li>Deleted-file metadata and recovered-file output.</li>
+      <li>Evidence-image hash and integrity-verification records.</li>
+      <li>Command logs and sequential screenshots documenting the laboratory milestones.</li>
+    </ul></div>
+  </div>
+  <div class="result-strip"><p><strong>Final outcome:</strong> The exercise successfully demonstrated detection and recovery of a deliberately deleted file from a controlled FAT16 image, with SHA-256 verification and separation of the read-only master evidence from working copies.</p></div>
+  <div class="scope-note"><strong>Laboratory scope:</strong> This was a controlled academic disk-image simulation, not an examination of a seized physical device. The report also documents environment setup and troubleshooting to make the procedure reproducible.</div>
+  <div class="deliverables-bar"><div class="tools"><span class="tool-pill">Ubuntu 23.04</span><span class="tool-pill">The Sleuth Kit 4.11.1</span><span class="tool-pill">FAT16</span><span class="tool-pill">SHA-256</span><span class="tool-pill">ISO/IEC 27037</span></div><div class="links-group"><a class="doc-link" href="https://drive.google.com/file/d/1SP4tecz0vtChbo-dFzQQzp2Ubz0Bcx75/view?usp=drivesdk" target="_blank" rel="noopener">Full Lab Manual (.docx) ↗</a></div></div>
+</article>
+
+        <!-- Activity 3 -->
+        <article id="act-3" class="activity-card" data-category="core">
+  <div class="card-top"><span class="tag">ACTIVITY 3 · CORE HANDBOOK</span><span class="weight">Weight: 30%</span></div>
+  <h3>Digital Forensic Investigation — 26th of July Corridor Advertising Incident</h3>
+  <p class="activity-intro">Prepared a preliminary, open-source digital forensic investigation of the reported unauthorized visual content displayed on a digital advertising screen along the 26th of July Corridor in Giza Governorate, towards 6th of October City. The work focused on source evaluation, evidence planning, timeline reconstruction, hypothesis assessment, and clearly stating what could not be confirmed without access to internal forensic evidence.</p>
+  <div class="metric-row"><div class="metric"><b>7</b><span>Potential evidence categories identified</span></div><div class="metric"><b>4</b><span>Technical hypotheses assessed</span></div><div class="metric"><b>15</b><span>Report sections, including appendices</span></div></div>
+  <div class="detail-section"><h4>Investigation workflow</h4><div class="detail-grid">
+    <div class="detail-panel"><h5>1 · Define the incident and scope</h5><ul>
+      <li>Reviewed the publicly reported incident dated 29 October 2026 involving unauthorized content on the advertising screen.</li>
+      <li>Recorded the location accurately as the 26th of July Corridor in Giza Governorate, in the direction of 6th of October City.</li>
+      <li>Defined the work as a preliminary investigation based on public information, not a hands-on forensic examination of the advertising company’s systems.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>2 · Gather and evaluate sources</h5><ul>
+      <li>Reviewed the Egyptian Ministry of Interior public statement and secondary media reports.</li>
+      <li>Recorded source identifiers, publication dates, and reliability considerations.</li>
+      <li>Separated official statements, secondary reporting, unverified third-party claims, and technical facts that remained unknown.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>3 · Identify potential digital evidence</h5><ul>
+      <li>Identified seven evidence groups: advertising-platform records, display-controller records, network logs, user/account records, CCTV footage, original photos/videos, and social-media records.</li>
+      <li>Explained why each evidence group could help establish content origin, access, distribution, timing, or impact.</li>
+      <li>Prepared an evidence inventory and an authorized acquisition and preservation plan.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>4 · Preserve and reconstruct</h5><ul>
+      <li>Drafted acquisition and chain-of-custody templates aligned with ISO/IEC 27037.</li>
+      <li>Built a preliminary incident timeline from the available public reporting.</li>
+      <li>Applied analytical and interpretation principles from ISO/IEC 27042 and incident-response context from NIST SP 800-86.</li>
+    </ul></div>
+  </div></div>
+  <div class="detail-section"><h4>Hypothesis analysis and findings</h4><div class="detail-grid">
+    <div class="detail-panel"><h5>Four hypotheses assessed</h5><ol>
+      <li>Compromise of the central advertising/content-distribution platform.</li>
+      <li>Compromise of an advertising account or privileged user credentials.</li>
+      <li>Compromise of an individual display controller or local device.</li>
+      <li>Insider action or an operational/configuration error.</li>
+    </ol><p style="margin-top:9px">Each hypothesis was considered against the public information, possible supporting or contradictory indicators, and the evidence needed to test it.</p></div>
+    <div class="detail-panel"><h5>Assessment and conclusion</h5><ul>
+      <li>The central advertising-platform compromise hypothesis was assessed as the explanation most consistent with the Ministry's public account of an attack affecting an international company's website and screens in several countries.</li>
+      <li>This is a consistency assessment based on public reporting, not an independently verified forensic conclusion.</li>
+      <li>The report identified priority security controls and follow-up evidence needed for a complete technical investigation.</li>
+    </ul></div>
+  </div>
+  <div class="result-strip"><p><strong>Final outcome:</strong> Produced a structured preliminary investigation report with evaluated sources, seven evidence categories, a preservation/acquisition plan, chain-of-custody template, preliminary timeline, four assessed hypotheses, findings, and recommendations.</p></div>
+  <div class="scope-note"><strong>Critical limitations:</strong> No internal advertising-platform logs, authentication records, network captures, forensic images, or authenticated original video files were available. Therefore, the initial access method, exploited vulnerability, compromised component, and attacker identity remain undetermined. No unauthorized access was attempted.</div>
+  <div class="deliverables-bar"><div class="tools"><span class="tool-pill">Open-Source Investigation</span><span class="tool-pill">ISO/IEC 27037</span><span class="tool-pill">ISO/IEC 27042</span><span class="tool-pill">NIST SP 800-86</span><span class="tool-pill">Timeline &amp; Hypotheses</span></div><div class="links-group"><a class="doc-link" href="https://drive.google.com/file/d/1JxbSc-hoHl3cgqKkjlhHScNQ0AYtOo3T/view?usp=drivesdk" target="_blank" rel="noopener">Full Investigation Report (.docx) ↗</a></div></div>
+</article>
+
+        <!-- Activity 4 -->
+        <article id="act-4" class="activity-card" data-category="core">
+  <div class="card-top"><span class="tag">ACTIVITY 4 · CORE HANDBOOK</span><span class="weight">Weight: 25%</span></div>
+  <h3>Storage Media Sanitization — NIST SP 800-88 Rev. 2</h3>
+  <p class="activity-intro">Studied media-sanitization principles and performed a controlled logical overwrite and verification on a separate 20 GiB VMware virtual disk. The report distinguishes the successful virtual-disk test from the unsuccessful USB attempt and does not claim that physical flash media was sanitized.</p>
+  <div class="metric-row"><div class="metric"><b>20 GiB</b><span>Test VMDK capacity</span></div><div class="metric"><b>21,474,836,480</b><span>Bytes written by dd</span></div><div class="metric"><b>0 differences</b><span>Full-range cmp verification</span></div></div>
+  <div class="detail-section"><h4>What was studied and implemented</h4><p class="activity-intro">Updated submission: the revised report includes the practical screenshot evidence and corrected Appendix A wording. Both PDF and editable Word versions are included below.</p><div class="detail-grid">
+    <div class="detail-panel"><h5>1 · Understand sanitization methods</h5><ul>
+      <li>Reviewed NIST SP 800-88 Rev. 2 (2025) and the purpose of making access to target data infeasible for the relevant level of effort.</li>
+      <li>Compared Clear, Purge, and Destroy and considered how media type and device characteristics affect method selection.</li>
+      <li>Reviewed HDD, SSD, and USB flash-media considerations, including why a host-level overwrite cannot automatically prove that all physical NAND locations were addressed.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>2 · Identify and isolate the test disk</h5><ul>
+      <li>Used VMware Workstation with Ubuntu 23.04 and attached a separate 20 GiB virtual hard disk.</li>
+      <li>Used <code>lsblk</code> and related device checks to identify the target as <code>/dev/sdb</code>.</li>
+      <li>Kept the Ubuntu system disk <code>/dev/sda</code> outside the sanitization operation.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>3 · Perform the overwrite</h5><ul>
+      <li>Executed a single-pass zero overwrite of the addressable virtual-disk range using GNU <code>dd</code>.</li>
+      <li>The command reported 21,474,836,480 bytes written, matching the reported 20 GiB capacity.</li>
+      <li>Recorded the command output and the end-of-device message in the report rather than omitting it.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>4 · Verify and document</h5><ul>
+      <li>Used <code>cmp -n 21474836480 /dev/sdb /dev/zero</code> to compare the full addressable range against zero.</li>
+      <li>The comparison completed without reporting differences; final <code>lsblk</code> checks showed the virtual disk without a partition or filesystem.</li>
+      <li>Prepared sanitization record <code>DF-A4-001</code> and documented scope, verification, disposition, and recommendations.</li>
+    </ul></div>
+  </div></div>
+  <div class="detail-section"><h4>Results and limitations</h4><div class="detail-grid">
+    <div class="detail-panel"><h5>Successful virtual-disk result</h5><ul>
+      <li>The addressable 20 GiB VMDK range read back as zero during the full-range comparison.</li>
+      <li>The outcome supports a simulated Clear-style logical overwrite demonstration on this virtual disk.</li>
+      <li>The practical steps and verification evidence were documented in the report.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>Unsuccessful USB attempt</h5><ul>
+      <li>A separate earlier USB flash-drive attempt did not complete successfully.</li>
+      <li>Subsequent checks did not show a usable recognized volume.</li>
+      <li>The USB attempt is explicitly excluded from successful sanitization results and is not described as sanitized.</li>
+    </ul></div>
+  </div>
+  <div class="result-strip"><p><strong>Final outcome:</strong> A successful simulated Clear-style logical overwrite and read-back verification on the 20 GiB virtual VMDK, with the unsuccessful USB attempt and all scope limits disclosed.</p></div>
+  <div class="scope-note"><strong>Important limitation:</strong> This does not establish Purge or prove sanitization of a physical HDD, SSD, or USB device. Host-side VMDK copies/snapshots, backups, remapped sectors, and flash over-provisioning were not assessed. Acceptance of virtual media as the practical test medium remains subject to instructor approval.</div>
+  <div class="deliverables-bar"><div class="tools"><span class="tool-pill">NIST SP 800-88 Rev. 2</span><span class="tool-pill">VMware</span><span class="tool-pill">Ubuntu 23.04</span><span class="tool-pill">GNU dd</span><span class="tool-pill">cmp</span><span class="tool-pill">lsblk</span></div><div class="links-group"><a class="doc-link" href="assets/documents/activity4_report.pdf" target="_blank" rel="noopener">Open Revised Report (.pdf) ↗</a><a class="doc-link" href="assets/documents/activity4_report.docx" target="_blank" rel="noopener">Download Editable Report (.docx) ↗</a></div></div>
+</article>
+
+        <!-- Activity 5 -->
+        <article id="act-5" class="activity-card" data-category="extra">
+  <div class="card-top"><span class="tag extra">SUPPLEMENTARY LAB 1</span><span class="weight">Linux Automation</span></div>
+  <h3>Linux System Health Monitoring &amp; Cron Automation</h3>
+  <p class="activity-intro">An additional practical Linux task focused on collecting basic system-health information through a Bash script and automating repeated execution with cron. It demonstrates command-line scripting, scheduled execution, and persistent log generation.</p>
+  <div class="detail-grid">
+    <div class="detail-panel"><h5>What was done</h5><ol>
+      <li>Created a Bash script named <code>health_check.sh</code> in an Ubuntu environment.</li>
+      <li>Configured the script to collect timestamped CPU, memory, and disk-usage information using Linux system commands.</li>
+      <li>Set executable permissions and tested the script manually to check that it ran.</li>
+      <li>Configured a recurring scheduled run through the user's <code>crontab</code>.</li>
+      <li>Directed the collected output to a log file named <code>health_check.log</code>.</li>
+    </ol></div>
+    <div class="detail-panel"><h5>What came out</h5><ul>
+      <li>A reusable Bash monitoring script for basic system-resource snapshots.</li>
+      <li>A cron schedule for recurring automated execution instead of relying only on manual runs.</li>
+      <li>A timestamped log file that retains successive system-health records.</li>
+      <li>A simple workflow that can support routine host monitoring and provide baseline context when reviewing system activity.</li>
+    </ul></div>
+  </div>
+  <div class="result-strip"><p><strong>Final outcome:</strong> A working script-and-scheduler workflow designed to collect and append recurring CPU, memory, and disk-utilization snapshots to a log.</p></div>
+  <div class="scope-note"><strong>Scope note:</strong> This is a supplementary Linux administration and monitoring exercise, not a full forensic acquisition or a security-monitoring platform. The portfolio describes the recorded task without claiming unverified performance metrics.</div>
+  <div class="deliverables-bar"><div class="tools"><span class="tool-pill">Bash</span><span class="tool-pill">cron / crontab</span><span class="tool-pill">Ubuntu</span><span class="tool-pill">System Logs</span></div><div class="links-group"><a class="doc-link" href="https://drive.google.com/file/d/17_DtZ9ImJ5-dkUV72y7DQ7Bm7UcmcatS/view?usp=drivesdk" target="_blank" rel="noopener">Linux Task Evidence (.pdf) ↗</a></div></div>
+</article>
+
+        <!-- Activity 6 -->
+        <article id="act-6" class="activity-card" data-category="extra">
+  <div class="card-top"><span class="tag extra">SUPPLEMENTARY LAB 2</span><span class="weight">Network &amp; Malware Analysis</span></div>
+  <h3>Wireshark Network Forensics &amp; Shellcode Analysis — HoneyBOT PCAP</h3>
+  <p class="activity-intro">Completed the HoneyBOT packet-analysis challenge using a supplied PCAP dataset. The task involved examining network conversations and protocol activity, following streams, tracing the exploit and file-transfer sequence, and reviewing the associated malware/shellcode evidence. The findings below describe the challenge capture, not activity on the user's own network.</p>
+  <div class="metric-row"><div class="metric"><b>14</b><span>Challenge questions completed</span></div><div class="metric"><b>5</b><span>TCP sessions recorded</span></div><div class="metric"><b>16 sec</b><span>Reported challenge duration</span></div></div>
+  <div class="detail-section"><h4>Analysis performed</h4><div class="detail-grid">
+    <div class="detail-panel"><h5>1 · Inspect the capture in Wireshark</h5><ul>
+      <li>Loaded the HoneyBOT PCAP challenge dataset and reviewed packet conversations and endpoint pairs.</li>
+      <li>Inspected TCP traffic and relevant SMB, DCE/RPC, and FTP protocol activity.</li>
+      <li>Used stream-following and packet inspection to understand the order and purpose of the network exchanges.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>2 · Trace exploit and payload delivery</h5><ul>
+      <li>Examined SMB-related exploit traffic associated with vulnerability reference <code>CVE-2003-0533</code>.</li>
+      <li>Traced the FTP file-transfer activity associated with the download of <code>ssms.exe</code>.</li>
+      <li>Recorded the attacker and target endpoints and the relevant server-port information shown in the challenge evidence.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>3 · Review malware and shellcode evidence</h5><ul>
+      <li>Reviewed the supplied malware/shellcode-analysis evidence, including screenshots involving VirusTotal and <code>scdbg</code>/<code>libemu</code>.</li>
+      <li>Recorded the shellcode XOR key, bind port, and queried operating-system library as shown in the completed challenge evidence.</li>
+      <li>Used the evidence to connect the network-level exploit activity with the later payload-delivery and shellcode-analysis stages.</li>
+    </ul></div>
+    <div class="detail-panel"><h5>4 · Complete and document the challenge</h5><ul>
+      <li>Completed all 14 challenge questions, as documented in the submitted completion screenshots.</li>
+      <li>Organised the key challenge values and tool evidence for inclusion in the portfolio.</li>
+      <li>Kept the dataset's recorded indicators separate from claims about any personal or university network.</li>
+    </ul></div>
+  </div></div>
+  <div class="detail-section"><h4>Documented challenge findings</h4><div class="detail-grid">
+    <div class="detail-panel"><h5>Network indicators</h5><ul>
+      <li>Attacker IP: <code>98.114.205.102</code></li>
+      <li>Target IP: <code>192.150.11.111</code></li>
+      <li>Attacker geolocation country code: <code>US</code></li>
+      <li>TCP sessions: <code>5</code>; reported duration: <code>16 seconds</code></li>
+      <li>Attacker server port: <code>8884</code></li>
+    </ul></div>
+    <div class="detail-panel"><h5>Exploit and payload indicators</h5><ul>
+      <li>Vulnerability reference: <code>CVE-2003-0533</code></li>
+      <li>Exploit transport: <code>SMB</code></li>
+      <li>Malware download: <code>FTP / ssms.exe</code></li>
+      <li>Shellcode XOR key: <code>0x99</code>; bind port: <code>1957</code></li>
+      <li>Queried OS library: <code>kernel32.dll</code></li>
+    </ul></div>
+  </div>
+  <div class="result-strip"><p><strong>Final outcome:</strong> Reconstructed the challenge's documented intrusion-to-payload sequence, extracted key network indicators, reviewed shellcode-analysis evidence, and completed all 14 challenge questions.</p></div>
+  <div class="scope-note"><strong>Evidence note:</strong> The listed values are transcribed from the submitted challenge-completion screenshots and packet-analysis evidence. They describe the supplied HoneyBOT challenge capture only; they are not indicators observed on Habiba's own device or network.</div>
+  <div class="deliverables-bar"><div class="tools"><span class="tool-pill">Wireshark</span><span class="tool-pill">HoneyBOT PCAP</span><span class="tool-pill">SMB / DCE-RPC / FTP</span><span class="tool-pill">CVE-2003-0533</span><span class="tool-pill">scdbg / libemu</span><span class="tool-pill">VirusTotal</span></div><div class="links-group"><a class="doc-link" href="https://drive.google.com/drive/folders/1TiDZnfJ0CTaV7MQXqi7aM3k6ziYTTSFb" target="_blank" rel="noopener">Wireshark Task PDF &amp; Evidence (Drive folder) ↗</a></div></div>
+</article>
+      </div>
+    </section>
+
+    <section id="archive">
+      <div class="archive-box">
+        <div>
+          <h2 class="section-title">Complete Google Drive Submission Folder</h2>
+          <p class="section-sub">All reports, matrices, slides, lab files, and cover documentation under DF_Portfolio_Habiba_Saad_235030.</p>
+        </div>
+        <a href="https://drive.google.com/drive/folders/1TiDZnfJ0CTaV7MQXqi7aM3k6ziYTTSFb" target="_blank" rel="noopener" class="btn btn-primary">
+          Open Drive Folder ↗
+        </a>
+      </div>
+    </section>
+
+    <section id="declaration">
+      <div class="declaration">
+        <strong>Academic Integrity &amp; Ethical Investigation Declaration:</strong>
+        This portfolio represents my own academic, analytical, and laboratory work in Digital Forensics
+        (Student: Habiba Saad, ID: 235030, Department: Cybersecurity, Instructor: Dr. Ali Allam,
+        Submission Date: December 7, 2026). All standards, frameworks, official statements, datasets, and
+        tools used are acknowledged, and no unauthorized access to any external system or account was attempted.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:12px;">
+      <span>Habiba Saad · ID 235030 · Cybersecurity Department</span>
+      <span>Digital Forensics Portfolio · Dec 7, 2026</span>
+    </div>
+  </footer>
+
+  <script>
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const activityCards = document.querySelectorAll('.activity-card');
+    const jumpPills = document.querySelectorAll('.jump-pill');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        activityCards.forEach(card => {
+          card.style.display = (filter === 'all' || card.dataset.category === filter) ? 'block' : 'none';
+        });
+      });
+    });
+
+    function highlightActivity(id) {
+      activityCards.forEach(c => c.classList.remove('highlighted'));
+      jumpPills.forEach(p => p.classList.remove('active'));
+
+      const targetCard = document.getElementById(id);
+      if (targetCard) {
+        if (targetCard.style.display === 'none') {
+          const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+          if (allBtn) allBtn.click();
+        }
+        targetCard.classList.add('highlighted');
+      }
+      const activePill = document.querySelector(`.jump-pill[data-target="${id}"]`);
+      if (activePill) activePill.classList.add('active');
+    }
+
+    jumpPills.forEach(pill => {
+      pill.addEventListener('click', (e) => {
+        const targetId = pill.dataset.target;
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          e.preventDefault();
+          if (targetEl.style.display === 'none') {
+            const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+            if (allBtn) allBtn.click();
+          }
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          highlightActivity(targetId);
+        }
+      });
+    });
+
+    if (window.location.hash && window.location.hash.startsWith('#act-')) {
+      highlightActivity(window.location.hash.slice(1));
+    }
+  </script>
+</body>
+</html>
